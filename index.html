@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <title>Matrix Chat</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/alpinejs" defer></script>
+</head>
+
+<body class="bg-gray-100 flex items-center justify-center h-screen">
+
+<div x-data="chatApp()" class="bg-white p-6 rounded shadow-lg w-[500px]">
+
+  <!-- Форма логіну -->
+  <template x-if="!accessToken">
+    <div>
+      <h2 class="text-2xl font-bold mb-4 text-center">Авторизація</h2>
+
+      <input x-model="username" placeholder="Matrix логін (без @)"
+             class="border p-2 w-full mb-2 rounded" />
+
+      <input x-model="password" type="password" placeholder="Пароль"
+             class="border p-2 w-full mb-2 rounded" />
+
+      <button @click="login()" class="bg-blue-500 text-white p-2 w-full rounded">
+        Увійти
+      </button>
+
+      <p x-text="error" class="text-red-500 mt-2 text-center"></p>
+    </div>
+  </template>
+
+
+  <!-- Панель після авторизації -->
+  <template x-if="accessToken">
+    <div>
+      <h1 class="text-xl font-bold mb-4 text-green-700">
+        Ви успішно авторизувались! Ваша панель керування
+      </h1>
+
+      <!-- Основний контейнер (розширена область) -->
+      <div class="flex flex-col h-[600px]">
+
+        <!-- Matrix ID -->
+        <div class="mb-3 p-3 bg-gray-200 rounded text-sm break-words">
+          <span class="font-bold">Ваш Matrix ID:</span>
+          <span x-text="userId ? userId : 'Завантаження...'"></span>
+        </div>
+
+        <!-- Резюме -->
+        <div class="p-4 bg-gray-50 rounded shadow-inner overflow-y-auto">
+          <h2 class="text-lg font-bold mb-2">Про мене (резюме)</h2>
+
+          <p class="text-sm leading-5">
+            Мене звати <strong>Федорівський Ілля</strong>.  
+            Я студент групи <strong>С-35</strong>, займаюся розробкою програмного забезпечення
+            та створенням навчальних проєктів. Працюю з HTML, CSS, JavaScript, Tailwind CSS,
+            а також вивчаю Python і Electron.js для створення десктопних застосунків.
+            Цікавлюся інформаційною безпекою, мережевими технологіями та сучасними веб-технологіями.
+          </p>
+        </div>
+
+      </div>
+    </div>
+  </template>
+
+</div>
+
+
+<!-- Скрипт роботи додатку -->
+<script>
+function chatApp() {
+  return {
+    username: '',
+    password: '',
+    accessToken: '',
+    userId: '',
+    error: '',
+
+    async login() {
+      this.error = '';
+
+      try {
+        const res = await fetch('https://matrix.org/_matrix/client/r0/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            type: 'm.login.password',
+            user: this.username,
+            password: this.password
+          })
+        });
+
+        const data = await res.json();
+
+        if (data.access_token) {
+          this.accessToken = data.access_token;
+          this.userId = data.user_id;
+        } else {
+          // Локалізоване повідомлення про помилку
+          this.error = "Невірний логін або пароль. Спробуйте ще раз.";
+        }
+
+      } catch (e) {
+        console.error(e);
+        this.error = "Помилка під час з'єднання з сервером. Перевірте Інтернет.";
+      }
+    }
+  }
+}
+</script>
+
+</body>
+</html>
